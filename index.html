@@ -245,7 +245,7 @@ function pageGuides(p){const g=p.grid,parts=[];const q=Q/V.k,nss=`vector-effect=
     if(showMain||showSub){const step=showSub?st:g.main,n=Math.round(g.main/step);
       for(let i=1,x=step;x<p.w-1e-6;i++,x=i*step){if(i%n===0)d2+=`M${x} 0V${p.h}`;else d1+=`M${x} 0V${p.h}`}
       for(let i=1,y=step;y<p.h-1e-6;i++,y=i*step){if(i%n===0)d2+=`M0 ${y}H${p.w}`;else d1+=`M0 ${y}H${p.w}`}}
-    if(d1)parts.push(`<path d="${d1}" stroke="rgba(0,0,0,.06)" fill="none" ${nss}/>`);if(d2)parts.push(`<path d="${d2}" stroke="rgba(0,0,0,.13)" fill="none" ${nss}/>`)}
+    if(d1)parts.push(`<path d="${d1}" stroke="rgba(0,0,0,.045)" fill="none" ${nss}/>`);if(d2)parts.push(`<path d="${d2}" stroke="rgba(0,0,0,.11)" fill="none" ${nss}/>`)}
   if(p.mg)parts.push(`<rect x="${p.mg.l}" y="${p.mg.t}" width="${Math.max(0,p.w-p.mg.l-p.mg.r)}" height="${Math.max(0,p.h-p.mg.t-p.mg.b)}" fill="none" style="stroke:var(--app)" vector-effect="non-scaling-stroke" stroke-width="${(1.25*q).toFixed(3)}" ${dash}/>`);
   if(p.bleed>0)parts.push(`<rect x="${-p.bleed}" y="${-p.bleed}" width="${p.w+2*p.bleed}" height="${p.h+2*p.bleed}" fill="none" stroke="#e5322d" stroke-opacity=".7" ${nss} ${dash}/>`);
   return `<svg class="pg" width="${p.w*Q}" height="${p.h*Q}" viewBox="0 0 ${p.w} ${p.h}">${parts.join('')}</svg>`}
@@ -325,7 +325,7 @@ function renderProps(){const el=$('#prPane');if(!D){el.innerHTML='';return}const
     const txt=its.filter(i=>i.type==='text');
     if(txt.length===its.length){const ps=targetParas(),f=pfmt(ps[0]),same=k=>ps.every(p=>String(pfmt(p)[k])===String(f[k]));const sid=ps.every(p=>p.s===ps[0].s&&!Object.keys(p.o||{}).length)?ps[0].s:null;
       const al=f.align||'start',dir=(one&&one.dir)||'auto';
-      h.push(`<div class="s-sec">${secT(V.paraSel&&V.edit?L('الفقرة','Paragraph'):L('النص','Text'))}<div class="s-grid">${sel('style',sid?esc(styleOf(sid).n):'—',' c2')}<button class="s-btn" data-act="newStyle" data-ic="plus" data-tk="newStyle"></button>${sel('font',same('font')?esc(fontName(f.font)):'—',' c2')}<span></span>
+      h.push(`<div class="s-sec">${secT(V.paraSel&&V.edit?L('الفقرة','Paragraph'):L('التنسيق','Format'))}<div class="s-grid">${sel('style',sid?esc(styleOf(sid).n):'—',' c2')}<button class="s-btn" data-act="newStyle" data-ic="plus" data-tk="newStyle"></button>${sel('font',same('font')?esc(fontName(f.font)):'—',' c2')}<span></span>
         ${fld('tsz',L('الحجم','Size'),same('size')?f.size:'','pt')}${fld('tld',L('السطر','Leading'),same('lead')?f.lead:'','pt')}<span></span>
         ${fld('ttr',L('التباعد','Tracking'),same('track')?f.track:'','')}${sel('wt',same('wt')?esc((WEIGHTS.find(w=>w[0]==f.wt)||WEIGHTS[1])[UI_L()]):'—')}<button class="s-btn" data-sel="tcol" data-tk="tcol">${Studio.cdot(f.color)}</button>
         <div class="s-seg c3" data-seg="align">${['start','center','end','justify'].map(a=>`<button data-v="${a}" class="${a===al?'on':''}" data-ic="text-align-${a}" data-tk="al_${a}"></button>`).join('')}</div>
@@ -586,7 +586,7 @@ const KEYS=()=>[['V',L('تحديد','Select')],['T',L('نص','Text')],['L',L('خ
 /* ---------- start ---------- */
 let started=false;
 Studio.init({app:'Design',ver:APP_VER,keys:KEYS,strings:STR,lang:'ar',sw:'./sw.js',stage:'#stage',beforeReload:()=>{try{if(V.edit)exitEdit();saveNow()}catch(e){}},
-  onLang:()=>{if(started)renderAll()},onTheme:()=>{if(started)renderOv()}});
+  onLang:()=>{if(started){renderAll();fit()}},onTheme:()=>{if(started)renderOv()}});
 Studio.brand();
 (async()=>{db=await idbOpen();const all=(await dbAll('docs'))||[];DOCS=all.map(d=>({id:d.id,name:d.name,t:d.t||0}));
   let d=UI.doc&&all.find(x=>x.id===UI.doc);if(!d&&all.length)d=all.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];
