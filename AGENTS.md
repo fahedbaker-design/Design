@@ -1,0 +1,28 @@
+# Design — notes for agents
+
+Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md` (rules 1–23) before working here. Reply to the user in Arabic, briefly. Ask «أنفّذ أم لا؟» and wait for «نفّذ». Screenshot any UI change before merging; merge only on the user's word.
+
+## Handoff (newest first)
+
+### 2026-12-13: Design 1.0.0, first version (Claude, Design thread; PR 1, open)
+- Repo created 2026-12-13 (user approved). Hosting: **decision in progress.** The user asked to move to **Firebase Hosting with the repo private** (like Grade), and said Studio-core moves to Firebase too. Until the core's new URL is known, Design loads the core with the relative path `../Studio-core/1/…?v=1.21.0` (works on GitHub Pages, and on Firebase only if Design and the core share one site). When the Firebase site exists: add `firebase.json` + `.github/workflows/deploy.yml` as in the Marks repo (secret `FIREBASE_SERVICE_ACCOUNT`), point the three core URLs in `index.html` and `sw.js` at the core's address. Build must later live on the **same origin** as Design so Design can read its models from IndexedDB.
+- Layout: drawing app. One panel on the start side, tabs «صفحات | خصائص», + (صفحة · مستند) and ≡ (طباعة PDF · تصدير · استيراد · الإعدادات). Toolbar vertical at the bottom end (`Studio.vbar`), as in Sketch: select | text, line, rectangle, ellipse, path | image, view | undo, redo | (panel), fit, hide panels. A second press on line / rectangle / ellipse / path opens colour + pen width (`Studio.toolPop`, ISO widths).
+- Properties: nothing chosen → page (size, orientation, W/H), «إطار الطباعة» (switch), «النزف» (switch), «الشبكة» (switch: spacing + parts), «الالتقاط» (switch + checkboxes: grid, items, page edges). Items → position (X Y W H, rotation), align (2+ items), text, view, stroke (switch), fill (switch).
+- Page edges: drag any edge of the page with the select tool (steps of the grid part, or 1 mm); dragging the left / top edge keeps the items where they are on the paper.
+- No core change was needed. No open notes for Design in `notes.json`.
+
+## Data format (IndexedDB `design-v1`, store `docs`, key = doc id)
+```
+doc  = {v:1, id, name, unit:'mm'|'cm'|'in', styles:[style], pages:[page], cur, t}
+style= {id, n, font, size(pt), lead(pt), track(1/1000 em), wt, align:'start'|'center'|'end'|'justify', color}
+page = {id, size:'A3'|…|'custom', w, h (mm), mg:{t,b,l,r}|null, bleed, grid:{on, main(mm), sub(parts)}, items:[item]}
+item = {id, type, x, y, w, h, rot(deg), st:{c, w(mm), d(0|1 dashed)}|null, fill|null}
+  rect, ellipse, image (src = id in store `img`, a Blob), view (scale, cam:'persp'|'plan'|'elev', src:null — later {app:'Build', model, cam})
+  line, path: pts:[[x,y]…] (+ closed for path), no x/y/w/h
+  text: paras:[{t, s:style id, o:{overrides}}], dir:'auto'|'rtl'|'ltr'
+```
+All lengths in mm. Rendering: `#world` is scaled (1 mm = `Q` = 10 layer px); each item is its own element in paint order (text = HTML, the rest SVG). Export file: `{app:'Design', ver, doc, imgs:{id:dataURL}}`.
+
+## Next (planned)
+- 1.1: master pages, layers, image crop, text frames linked across pages, editing a style's definition.
+- 1.2: live views from Build (same origin, read the model from IndexedDB, camera + scale, update with the model).
