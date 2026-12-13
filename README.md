@@ -2,14 +2,14 @@
 
 Studio's page-layout app (InDesign / LayOut spirit, mouse first). Part of the Studio apps; built on [Studio Core](https://github.com/fahedbaker-design/Studio-core) 1.21.0. Read `Studio-core/AGENTS.md` and `Studio-core/README.md` first, then `AGENTS.md` here.
 
-## What it does (1.1.0)
+## What it does (1.2.0)
 - **Documents and pages:** several documents on the device; each has pages with a size (A0–A5, Letter, Tabloid or custom), portrait or landscape, resized by dragging the page edges, a print frame (margins) and bleed.
 - **Grid per page:** main spacing + parts (subdivisions), numbered page edges in the document unit (mm, cm, in).
 - **Precise drawing:** line, rectangle, ellipse, path; X, Y, W, H and rotation fields (arithmetic allowed: `297/2`); snapping to the grid, page edges and print frame, and other items' corners, centres and end points; Shift for 45° / square / circle / straight moves; arrow keys nudge by the grid step; ⌥-drag copies.
 - **Text:** frames with paragraphs; per paragraph: style, font, size (pt), leading, tracking, weight, colour, alignment; frame direction auto / Arabic / English; named paragraph styles saved in the document. A red square marks text that overflows its frame.
 - **Images**, and **view frames** (placeholder for views of a Build model: camera + scale).
 - **Layers** for the whole document: show / hide, lock, order, rename, move items between layers.
-- Undo / redo, copy / paste / duplicate, arrange, align; export / import `.design.json` (images inside); print to PDF at the real page size.
+- Undo / redo, copy / paste / duplicate, arrange, align; «حفظ» (⌘S) writes a backup `.design` file (compressed, images inside) and «فتح» (⌘O) opens one; the work also saves itself on the device; print to PDF at the real page size.
 
 ## Files
 - `index.html` — the whole app.

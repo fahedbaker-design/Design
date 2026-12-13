@@ -4,6 +4,12 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-13: Design 1.2.0 (Claude, Design thread; PR 1, open, holds 1.0.0–1.1.0)
+- «حفظ» / «فتح» (user): the work saves itself on the device (IndexedDB) as before; ≡ → «حفظ» (⌘S) writes a backup **`.design`** file, «فتح» (⌘O) reads one. «تصدير / استيراد» are gone. Files stay on the device (user: heavy files, no cloud).
+- Saving: Chrome / Edge (File System Access) → first ⌘S asks where, later ⌘S writes over the same file (handle kept for the session only). iPad / iPhone → share sheet with the file named after the document («حفظ في الملفات»; same name in the same folder → iPadOS asks to replace). If the tap's permission runs out while the file is built, a toast offers «حفظ» to share it with a fresh tap. Elsewhere → download.
+- Safari has no File System Access (checked 2026-12-13), so a web app cannot write over an opened file on iPad. The only way is a native wrapper (Capacitor: Mac + Xcode + Apple Developer account); the user chose the web way for now.
+- Format: `FBSD` + byte 1 + uint32 length + gzipped JSON `{app, ver, doc, imgs:{id:{t,o,n}}}` + the images' raw bytes. Opening a file whose document id exists on the device: if the device copy is newer, the file opens as a separate document «— نسخة»; otherwise it replaces it. Old `.design.json` files still open. The file input has no `accept`, because iPadOS greys out unknown extensions.
+
 ### 2026-12-13: Design 1.1.0 (Claude, Design thread; PR 1, open, holds 1.0.0 too)
 - Layers (user): one list for the whole document (`D.layers`, bottom first; `D.ly` active; `item.ly`). In the «صفحات» tab under the pages: eye (show / hide), name, item count, lock. Tap = active layer (new items go there; a hidden or locked active layer refuses new items with a toast). Right-click / long press: تسمية · للأعلى · للأسفل · حذف (deletes its items, undoable); double-click renames. «+» adds «طبقة». Item right-click: «نقل إلى طبقة». Hidden layers are not drawn, printed or snapped to; locked ones cannot be chosen. A third panel tab did not fit the 264 px header (tabs were cut), so the layers live in the «صفحات» tab.
 - Toolbar (user, for Design and Sketch; Sketch is the account-B thread's): starts at the top, level with the panel (`#fTools{top:var(--sat)+var(--brh)}`), and runs down. If the user wants it for every canvas app, it becomes a core option of `.s-be` / `Studio.vbar`.

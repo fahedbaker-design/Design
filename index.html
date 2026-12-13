@@ -76,14 +76,14 @@
   <div class="s-float s-be s-shrink" id="fTools"><div class="s-card v" id="cTools"></div></div>
 
   <input type="file" id="fImg" accept="image/*" hidden>
-  <input type="file" id="fDoc" accept=".json,application/json" hidden>
+  <input type="file" id="fDoc" hidden>
 </div>
 <div id="print"></div>
 <script src="https://fbs-core.web.app/1/icons.js?v=1.21.0"></script>
 <script src="https://fbs-core.web.app/1/studio.js?v=1.21.0"></script>
 <script>
 'use strict';
-const APP_VER='1.1.0';
+const APP_VER='1.2.0';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const L=(ar,en)=>Studio.tr(ar,en);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -440,7 +440,7 @@ function docSettings(){Studio.sheet({title:L('إعدادات المستند','Do
   del:{t:L('حذف المستند','Delete document'),act:delDoc}})}
 async function delDoc(){const id=D.id;await dbDel('docs',id);DOCS=DOCS.filter(d=>d.id!==id);if(DOCS.length){const n=DOCS.slice().sort((a,b)=>b.t-a.t)[0];await openDoc(n.id)}else{D=newDoc();UI.doc=D.id;uiSave();H.u=[];H.r=[];saveNow();renderAll();fit()}toast(L('حُذف المستند','Document deleted'))}
 Studio.addMenu($('#bAdd'),()=>[{ic:'file',t:L('صفحة','Page'),act:addPage},{ic:'layers',t:L('طبقة','Layer'),act:addLayer},{ic:'book-open',t:L('مستند','Document'),act:addDoc}]);
-$('#bMenu').addEventListener('click',e=>{const b=e.currentTarget;Studio.pop(b,[{ic:'file-down',t:L('طباعة PDF','Print PDF'),kbd:'⌘P',act:printDoc},{ic:'upload',t:L('تصدير','Export'),act:exportDoc},{ic:'download',t:L('استيراد','Import'),act:()=>$('#fDoc').click()},'-',{ic:'settings',t:L('الإعدادات','Settings'),act:openSettings}])});
+$('#bMenu').addEventListener('click',e=>{const b=e.currentTarget;Studio.pop(b,[{ic:'save',t:L('حفظ','Save'),kbd:'⌘S',act:saveFile},{ic:'file-input',t:L('فتح','Open'),kbd:'⌘O',act:openFile},{ic:'file-down',t:L('طباعة PDF','Print PDF'),kbd:'⌘P',act:printDoc},'-',{ic:'settings',t:L('الإعدادات','Settings'),act:openSettings}])});
 function openSettings(){Studio.settings({})}
 
 /* ---------- layers ---------- */
@@ -472,11 +472,36 @@ $('#fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 
 /* ---------- export, import, print ---------- */
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
-async function exportDoc(){if(V.edit)exitEdit();saveNow();const imgs={};for(const p of D.pages)for(const it of p.items)if(it.type==='image'&&!imgs[it.src]){const b=await dbGet('img',it.src);if(b)imgs[it.src]=await blobToData(b)}
-  const out=JSON.stringify({app:'Design',ver:APP_VER,doc:D,imgs});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/json'}));a.download=(D.name||'design').replace(/[\\/:*?"<>|]/g,'_')+'.design.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-$('#fDoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.doc||!j.doc.pages)throw 0;
-  for(const[id,du]of Object.entries(j.imgs||{})){const b=await (await fetch(du)).blob();await dbPut('img',id,b)}
-  if(V.edit)exitEdit();saveNow();D=j.doc;if(DOCS.some(d=>d.id===D.id))D.id=uid();fixDoc();UI.doc=D.id;uiSave();H.u=[];H.r=[];V.sel=[];saveNow();renderAll();fit();toast(L('فُتح المستند','Document opened'))}catch(err){toast(L('الملف ليس مستند Design','Not a Design file'))}};
+/* ---------- «حفظ» and «فتح»: a .design file (1.2.0, user 2026-12-13) ----------
+   The work is saved by itself on the device; «حفظ» writes a backup file the user keeps in Files.
+   File: "FBSD" + version byte 1 + uint32 (big end) length of the gzipped JSON + gzipped JSON + the images' bytes one after another.
+   JSON = {app:'Design', ver, doc, imgs:{id:{t:type, o:offset, n:length}}} (offsets count from the end of the JSON part).
+   Older .design.json files (plain JSON with imgs as data URLs) still open. */
+const gz=async(u8,de)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(de?new DecompressionStream('gzip'):new CompressionStream('gzip'))).arrayBuffer());
+async function packDoc(){if(V.edit)exitEdit();saveNow();const imgs={},parts=[];let o=0;
+  for(const p of D.pages)for(const it of p.items)if(it.type==='image'&&!imgs[it.src]){const b=await dbGet('img',it.src);if(!b)continue;const bl=b instanceof Blob?b:new Blob([b.b],{type:b.t});imgs[it.src]={t:bl.type||'image/jpeg',o,n:bl.size};parts.push(bl);o+=bl.size}
+  const js=await gz(new TextEncoder().encode(JSON.stringify({app:'Design',ver:APP_VER,doc:D,imgs}))),hd=new Uint8Array(9);hd.set([70,66,83,68,1]);new DataView(hd.buffer).setUint32(5,js.length);
+  return new Blob([hd,js,...parts],{type:'application/octet-stream'})}
+async function unpackDoc(f){const buf=new Uint8Array(await f.arrayBuffer());
+  if(buf[0]===70&&buf[1]===66&&buf[2]===83&&buf[3]===68){const n=new DataView(buf.buffer).getUint32(5),j=JSON.parse(new TextDecoder().decode(await gz(buf.subarray(9,9+n),true))),base=9+n;
+    for(const[id,m]of Object.entries(j.imgs||{}))await dbPut('img',id,new Blob([buf.slice(base+m.o,base+m.o+m.n)],{type:m.t}));return j.doc}
+  const j=JSON.parse(new TextDecoder().decode(buf));for(const[id,du]of Object.entries(j.imgs||{})){const b=await (await fetch(du)).blob();await dbPut('img',id,b)}return j.doc}
+const fileName=()=>(D.name||'design').replace(/[\\/:*?"<>|]/g,'_')+'.design';
+const FH=new Map();   /* Chrome / Edge: the file each document was saved to, so ⌘S writes over it */
+async function saveFile(){const blob=await packDoc(),name=fileName();
+  if(window.showSaveFilePicker){try{let h=FH.get(D.id);if(!h){h=await showSaveFilePicker({suggestedName:name,types:[{description:'Design',accept:{'application/octet-stream':['.design']}}]});FH.set(D.id,h)}
+      const w=await h.createWritable();await w.write(blob);await w.close();toast(L('حُفظ في ','Saved to ')+h.name);return}catch(e){if(e&&e.name==='AbortError')return;FH.delete(D.id)}}
+  const file=new File([blob],name,{type:'application/octet-stream'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){
+    try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return;
+      /* the tap's permission ran out while the file was being made: one more tap shares it */
+      toast(L('الملف جاهز','The file is ready'),[{t:L('حفظ','Save'),act:()=>navigator.share({files:[file]}).catch(()=>{})}]);return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(L('حُفظ ','Saved ')+name)}
+function openFile(){$('#fDoc').click()}
+$('#fDoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const doc=await unpackDoc(f);if(!doc||!doc.pages)throw 0;
+  if(V.edit)exitEdit();saveNow();const local=DOCS.find(d=>d.id===doc.id);let msg=L('فُتح ','Opened ')+f.name;
+  if(local&&(local.t||0)>(doc.t||0)){doc.id=uid();doc.name=doc.name+' — '+L('نسخة','copy');msg=L('النسخة على الجهاز أحدث، ففُتح الملف كمستند منفصل','The copy on this device is newer, so the file opened as a separate document')}
+  D=doc;fixDoc();UI.doc=D.id;uiSave();H.u=[];H.r=[];V.sel=[];saveNow();renderAll();fit();toast(msg)}catch(err){toast(L('هذا ليس ملف Design','Not a Design file'))}};
 async function printDoc(){if(V.edit)exitEdit();const pr=$('#print'),css=[];const s=PXMM/Q;
   pr.innerHTML=D.pages.map((p,i)=>{css.push(`@page p${i}{size:${p.w}mm ${p.h}mm;margin:0}.pp${i}{page:p${i};width:${p.w}mm;height:${p.h}mm}`);return `<div class="pp pp${i}">${pageHtml(p,true).replace('class="page" style="','class="page" style="transform:scale('+s+');')}</div>`}).join('');
   $('#pstyle').textContent=css.join('\n');await fillImgs(pr);await Promise.all($$('img',pr).map(im=>im.decode?im.decode().catch(()=>{}):0));try{await document.fonts.ready}catch(e){}
@@ -572,7 +597,7 @@ document.addEventListener('keydown',e=>{if(!D)return;if(typing(e))return;if(docu
   if(mod&&c==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&c==='KeyD'){e.preventDefault();dupSel();return}if(mod&&c==='KeyC'){copySel();return}if(mod&&c==='KeyV'){e.preventDefault();paste();return}
   if(mod&&c==='KeyA'){e.preventDefault();V.sel=P().items.filter(editable).map(i=>i.id);renderOv();renderProps();return}
-  if(mod&&c==='KeyP'){e.preventDefault();printDoc();return}if(mod&&c==='KeyS'){e.preventDefault();saveNow();toast(L('حُفظ','Saved'));return}
+  if(mod&&c==='KeyP'){e.preventDefault();printDoc();return}if(mod&&c==='KeyS'){e.preventDefault();saveFile();return}if(mod&&c==='KeyO'){e.preventDefault();openFile();return}
   if(mod&&c==='BracketRight'){e.preventDefault();arrange(1);return}if(mod&&c==='BracketLeft'){e.preventDefault();arrange(-1);return}
   if(mod&&(c==='Equal'||c==='NumpadAdd')){e.preventDefault();zoomAt(1.25);return}if(mod&&(c==='Minus'||c==='NumpadSubtract')){e.preventDefault();zoomAt(.8);return}
   if(mod&&c==='Digit0'){e.preventDefault();fit();return}if(mod&&c==='Digit1'){e.preventDefault();zoom100();return}
@@ -612,7 +637,7 @@ const STR={lyShow:['إظهار','Show'],lyShowD:['يُظهر الطبقة أو �
 const KEYS=()=>[['V',L('تحديد','Select')],['T',L('نص','Text')],['L',L('خط','Line')],['R',L('مستطيل','Rectangle')],['E',L('شكل بيضاوي','Ellipse')],['P',L('مسار','Path')],['I',L('صورة','Image')],['W',L('منظر','View')],
   ['Shift',L('زوايا 45°، مربع، دائرة، تحريك مستقيم','45° angles, square, circle, straight moves')],['⌥ + '+L('سحب','drag'),L('نسخة أثناء التحريك','Copy while moving')],['↑ ↓ ← →',L('تحريك بخطوة الشبكة؛ Shift لخطوة كبيرة','Nudge by the grid step; Shift for a big step')],
   ['G',L('الشبكة','Grid')],['S',L('الالتقاط','Snap')],['F · ⌘0',L('ملاءمة','Fit')],['⌘1','100%'],['⌘+ · ⌘−',L('تكبير وتصغير','Zoom')],[L('مسافة + سحب','Space + drag'),L('تحريك العرض','Pan')],
-  ['⌘Z · ⇧⌘Z',L('تراجع وإعادة','Undo, redo')],['⌘C · ⌘V · ⌘D',L('نسخ، لصق، تكرار','Copy, paste, duplicate')],['⌘] · ⌘[',L('للأمام، للخلف','To front, to back')],['Enter',L('تحرير النص المختار','Edit the chosen text')],['⌘P',L('طباعة PDF','Print PDF')],['Esc',L('إنهاء، إلغاء الاختيار','Finish, deselect')]];
+  ['⌘Z · ⇧⌘Z',L('تراجع وإعادة','Undo, redo')],['⌘C · ⌘V · ⌘D',L('نسخ، لصق، تكرار','Copy, paste, duplicate')],['⌘] · ⌘[',L('للأمام، للخلف','To front, to back')],['Enter',L('تحرير النص المختار','Edit the chosen text')],['⌘S · ⌘O',L('حفظ نسخة في ملف، فتح ملف','Save a copy to a file, open a file')],['⌘P',L('طباعة PDF','Print PDF')],['Esc',L('إنهاء، إلغاء الاختيار','Finish, deselect')]];
 
 /* ---------- start ---------- */
 let started=false;
