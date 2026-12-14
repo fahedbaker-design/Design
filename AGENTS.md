@@ -4,9 +4,13 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-14: Design 1.3.1 (Claude, Design thread, account B; Design PR 3)
+- User rule (2026-12-14, all Studio apps): a tool does one job, then stops. After a line, rectangle, ellipse, path, text or view is made, the tool goes back to «تحديد» with the new item chosen; to draw another, pick the tool again (or its key). Asked A in issue 61 to add the rule to Studio-core README.
+- So the next shape's settings change only in Properties with nothing chosen and a drawing tool on (editing a drawn shape no longer passes to the next one).
+
 ### 2026-12-14: Design 1.3.0 (Claude, Design thread, account B; Design PR 2)
 - From A's notes in Studio-core issue 61 (user said «نفّذ», «لديزاين بالأول»).
-- Tools have no colours any more (toolDot / toolPop removed). «التعبئة» and «الخط» live in Properties, as in Illustrator: they edit the chosen items; with nothing chosen and a drawing tool on (line, rect, ellipse, path) they edit the next shape's settings (`UI.def = {st, fill}` in `design-ui`). A shape drawn with a tool still on passes its edits to the next one.
+- Tools have no colours any more (toolDot / toolPop removed). «التعبئة» and «الخط» live in Properties, as in Illustrator: they edit the chosen items; with nothing chosen and a drawing tool on (line, rect, ellipse, path) they edit the next shape's settings (`UI.def = {st, fill}` in `design-ui`).
 - Stroke: paint, width, «متصل · متقطع · منقط», caps (butt / round / square), joins (miter / round / bevel). Old items without cap/join draw round.
 - Paint = colour or gradient `{type:'linear'|'radial', angle, stops:[{o,c,a}]}`; local gradient editor (bar: press to add, drag a stop, drag it down off the bar or the bin to remove; position, opacity, angle). SVG gradients in userSpaceOnUse from the item's box; images use the first stop for their outline.
 - «البلور» (switch): amount + «عدسة». Normal = feGaussianBlur / CSS blur(); lens = average of 25 offsets on a disc + a light Gaussian (bokeh), for text and images through an SVG filter beside the item.
