@@ -4,6 +4,13 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-14: Design 1.4.0 + 1.5.0 (Claude, Design thread, account B; Design PR 3, with 1.3.1)
+- 1.4.0 line types (user): «النمط» solid · dashed · dotted · centre · hidden (`st.d` 0–4) and «المقياس» `st.ds` (mm, the pattern's length, apart from the width; old items: 10 × width). Round / square caps are taken off the dash and given to the gap.
+- 1.4.0 start / end marks for lines, open paths, dimensions and callouts: `st.s0`, `st.s1` = none · arrow (closed) · open · dot · circle · tick, size `st.es` (mm, apart from the width). SVG <marker> with markerUnits userSpaceOnUse.
+- 1.5.0 annotation: toolbar «أبعاد» (D) opens a list: horizontal, vertical, aligned, angle, radius, diameter (`UI.dimK`); «تعليق» (N) = leader + text. Dimensions measure at the scale of the Build view under them (or a chosen 1:n), unit mm/cm/m/in, decimals, text size, own text. Diamond handle moves the dimension line. Data in the Data section.
+- Core stays 1.22.0 here; core 1.23–1.25 (shared stroke / gradient / bez, Studio.pan, history, panel, dock) still to adopt. Asked A (issue 61, via Animate) for line types and marks in strokeRow with the same values.
+- Next: the user asked (2026-12-14) to balance Design toward Illustrator / Affinity Designer features; roadmap proposed in the thread. «وسم» (tags from Build: ops[].tag, tagM, pts) comes with the .build view link.
+
 ### 2026-12-14: Design 1.3.1 (Claude, Design thread, account B; Design PR 3)
 - User rule (2026-12-14, all Studio apps): a tool does one job, then stops. After a line, rectangle, ellipse, path, text or view is made, the tool goes back to «تحديد» with the new item chosen; to draw another, pick the tool again (or its key). Asked A in issue 61 to add the rule to Studio-core README.
 - So the next shape's settings change only in Properties with nothing chosen and a drawing tool on (editing a drawn shape no longer passes to the next one).
@@ -47,6 +54,9 @@ item = {id, ly (layer id), type, x, y, w, h, rot(deg), st:{c:paint, w(mm), d(0 s
   rect, ellipse, image (src = id in store `img`, a Blob), view (scale, cam:'persp'|'plan'|'elev', src:null — later {app:'Build', model, cam})
   line, path: pts:[[x,y]…] (+ closed for path), no x/y/w/h; path may have cv:[null | {i:[dx,dy]|null, o:[dx,dy]|null, s:smooth}] beside pts (handle offsets from the node)
   text: paras:[{t, s:style id, o:{overrides}}], dir:'auto'|'rtl'|'ltr'
+  dim: k 'h'|'v'|'al'|'ang'|'rad'|'dia', pts (h/v/al [a,b]; ang [vertex,a,b]; rad/dia [centre, point on circle]), off (mm; ang = arc radius), fs pt, du, dp, sc (0 = view under it), tx
+  note: pts [tip, knee], t (text with \n), fs
+  st also: d 0–4 (solid, dashed, dotted, centre, hidden), ds pattern length mm, s0/s1 marks, es mark size mm
 ```
 All lengths in mm. Rendering: `#world` is scaled (1 mm = `Q` = 10 layer px); each item is its own element in paint order (text = HTML, the rest SVG). Export file: `{app:'Design', ver, doc, imgs:{id:dataURL}}`.
 
