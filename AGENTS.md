@@ -4,6 +4,12 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-15: Design 1.6.3 (assistant C, user «نفّذ» 17:09 Gaza; core 1.37.0)
+- Workspace tabs «مصمم | معماري» beside «100%» (`Studio.wsCtl`); the Settings row is gone.
+- «معماري»: command line beside them. `V.cmd` = {n, pts, hover}; names in `CMDS`: L, REC, C, PL, T, DIM, M, CO, RO, E. Points: click (snapped) or typed x,y · @dx,dy · d<a (0 right, 90 up) · d (towards the pointer), in the document unit. REC takes w,h, C the radius, RO the angle (CCW, about the selection centre). Empty Enter / Space ends PL (C closes) or repeats the last command; Esc cancels. One shape per command (rule 41).
+- Number pad switch in core Settings; text typed on the page pans above the iPad keyboard (`Studio.keepVisible.hook`), back after.
+- Images: project files `design/1.6.3/`. Next: adopt core 1.29–1.33 (confirm, inline rename + drag for pages / layers, «خصائص…», unified field), then 1.7.0 (crossing selection, handles on rotated items).
+
 ### 2026-12-15: Design 1.6.2 (assistant C, user «نفّذ» 14:20 Gaza; PR stacked on PR 3, core 1.36.0)
 - The 4 selection edge numbers are blue pills (core `Studio.edgeNums` `onEdge`): start value moves the selection, end value moves only that edge (resize). One 4 px gap for numbers and pills.
 - Selection box: 4 corner grips only; each whole edge resizes its side (`Studio.boxEdge`: 32 pen / mouse, 44 finger, none under 24 px so the drag moves), resize cursor on hover (`edgeHandle` in index.html).
