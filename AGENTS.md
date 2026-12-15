@@ -4,6 +4,10 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-15: Design 1.6.1 (Claude, Design thread, account B; Design PR 3 now holds 1.3.1 → 1.6.1, PR 4's commits included)
+- Delete and the item menu (user): mouse = right-click menu or ⌫ / Delete; finger and Pencil = long press, or a tap on an item already chosen, opens the same menu (a chosen text opens for typing instead). No trash button in the panel, no scratch-to-delete, no drag-to-bin.
+- Core 1.28.0: file names by `Studio.fileName` («المستند - تصميم - 15-12.design»); «حفظ» on iPad opens `Studio.saveFile` («الملف جاهز» · حفظ · مشاركة); Chrome / Edge keep writing over the same file (⌘S). sw.js core URLs fixed (were 1.22.0).
+
 ### 2026-12-15: Design 1.6.0 = core 1.27.1 adopted (Claude, thread «ارتقاء بواجهة Studio وتجربة الاستخدام», account B; Design PR 4, stacked on PR 3)
 - User said «نفذ» to the plan (adopt core 1.22 → 1.27). Rules: Studio-core README 29–44. Before/after images: project files `design/ux-1.6.0/`.
 - Panel (rules 31, 32): top row = panel button, tabs, ⋮ only (no +). «صفحات» tab: document row (name, double-click renames in place; ↕ opens the documents menu: the documents, new, duplicate, delete); + in the «الصفحات» and «الطبقات» title rows; layer rename in place (`Studio.treeRename`). The document settings sheet is gone; the unit is in Properties under «المستند» with nothing chosen. Panel hugs its content (no full-height rule).

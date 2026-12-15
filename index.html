@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Design"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfbfbf"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Design</title>
-<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.27.1">
+<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.28.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Inter:wght@300;400;500;700&display=swap">
 <style>
@@ -82,11 +82,11 @@
   <input type="file" id="fDoc" hidden>
 </div>
 <div id="print"></div>
-<script src="https://fbs-core.web.app/1/icons.js?v=1.27.1"></script>
-<script src="https://fbs-core.web.app/1/studio.js?v=1.27.1"></script>
+<script src="https://fbs-core.web.app/1/icons.js?v=1.28.0"></script>
+<script src="https://fbs-core.web.app/1/studio.js?v=1.28.0"></script>
 <script>
 'use strict';
-const APP_VER='1.6.0';
+const APP_VER='1.6.1';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const L=(ar,en)=>Studio.tr(ar,en);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -691,17 +691,14 @@ async function unpackDoc(f){const buf=new Uint8Array(await f.arrayBuffer());
   if(buf[0]===70&&buf[1]===66&&buf[2]===83&&buf[3]===68){const n=new DataView(buf.buffer).getUint32(5),j=JSON.parse(new TextDecoder().decode(await gz(buf.subarray(9,9+n),true))),base=9+n;
     for(const[id,m]of Object.entries(j.imgs||{}))await dbPut('img',id,new Blob([buf.slice(base+m.o,base+m.o+m.n)],{type:m.t}));return j.doc}
   const j=JSON.parse(new TextDecoder().decode(buf));for(const[id,du]of Object.entries(j.imgs||{})){const b=await (await fetch(du)).blob();await dbPut('img',id,b)}return j.doc}
-const fileName=()=>(D.name||'design').replace(/[\\/:*?"<>|]/g,'_')+'.design';
+/* core rule 45: «المستند - التصميم - 15-12.design» */
+const fileName=()=>Studio.fileName({ex:D.name||'Design',kind:L('تصميم','Design'),ext:'design'});
 const FH=new Map();   /* Chrome / Edge: the file each document was saved to, so ⌘S writes over it */
 async function saveFile(){const blob=await packDoc(),name=fileName();
   if(window.showSaveFilePicker){try{let h=FH.get(D.id);if(!h){h=await showSaveFilePicker({suggestedName:name,types:[{description:'Design',accept:{'application/octet-stream':['.design']}}]});FH.set(D.id,h)}
       const w=await h.createWritable();await w.write(blob);await w.close();toast(L('حُفظ في ','Saved to ')+h.name);return}catch(e){if(e&&e.name==='AbortError')return;FH.delete(D.id)}}
-  const file=new File([blob],name,{type:'application/octet-stream'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){
-    try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return;
-      /* the tap's permission ran out while the file was being made: one more tap shares it */
-      toast(L('الملف جاهز','The file is ready'),[{t:L('حفظ','Save'),act:()=>navigator.share({files:[file]}).catch(()=>{})}]);return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(L('حُفظ ','Saved ')+name)}
+  /* elsewhere (iPad): the core window «الملف جاهز» with «حفظ» (Files) and «مشاركة» (core rule 46) */
+  Studio.saveFile(name,new Blob([blob],{type:'application/octet-stream'}))}
 function openFile(){$('#fDoc').click()}
 $('#fDoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const doc=await unpackDoc(f);if(!doc||!doc.pages)throw 0;
   if(V.edit)exitEdit();saveNow();const local=DOCS.find(d=>d.id===doc.id);let msg=L('فُتح ','Opened ')+f.name;
@@ -722,7 +719,9 @@ const ROTCUR=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 function rotZone(e){const s=selItems();if(s.length!==1||isLine(s[0])||V.edit)return null;const it=s[0],r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,hit=Studio.H.hitNow();
   const c=corners(it).map(([a,b])=>[sx(a),sy(b)]),cx=c.reduce((t,q)=>t+q[0],0)/4,cy=c.reduce((t,q)=>t+q[1],0)/4;
   for(const[qx,qy]of c){const d=Math.hypot(x-qx,y-qy);if(d>hit*.5&&d<=hit+16&&Math.hypot(x-cx,y-cy)>Math.hypot(qx-cx,qy-cy))return it}return null}
-function tapSel(t){const it=t.it;if(it){if(V.sel.length===1&&V.sel[0]===it.id&&it.type==='text'){enterEdit(it);return}V.sel=[it.id]}else V.sel=[];V.node=null;renderOv();renderProps()}
+/* finger tap: choose; a tap on what is already chosen opens its menu (iPad way, as in Freeform and Keynote); a chosen text opens for typing */
+let penT=0;
+function tapSel(t){const it=t.it;if(it){if(V.sel.length===1&&V.sel[0]===it.id&&it.type==='text'){enterEdit(it);return}if(V.sel.includes(it.id)){ctxMenu({clientX:t.x,clientY:t.y},it);return}V.sel=[it.id]}else V.sel=[];V.node=null;renderOv();renderProps()}
 function ctxMenu(e,it){if(it)itemMenu(e);else canvasMenu(e)}
 stage.addEventListener('contextmenu',e=>{e.preventDefault();if(!D||e.target.closest('.s-zoom'))return;if(V.tool!=='sel')return;const it=hitTop(toMM(e));if(it&&!V.sel.includes(it.id)){V.sel=[it.id];renderOv();renderProps()}ctxMenu(e,it)});
 function hitHandle(e){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const H of handles().reverse())if(Studio.hndHit(x,y,H.sx,H.sy))return H;return null}
@@ -742,9 +741,11 @@ stage.addEventListener('pointerdown',e=>{if(!D||e.target.closest('.s-zoom,.s-epi
     if(V.node!=null){V.node=null;renderOv()}
     const it=hitTop(m);
     if(it){if(e.shiftKey){V.sel=V.sel.includes(it.id)?V.sel.filter(x=>x!==it.id):V.sel.concat(it.id);renderOv();renderProps();return}
-      if(!V.sel.includes(it.id)){V.sel=[it.id];renderProps()}
+      const was=V.sel.includes(it.id);if(!was){V.sel=[it.id];renderProps()}
       if(e.detail===2&&it.type==='text'){enterEdit(it);return}
-      V.drag={kind:'move',m0:m,orig:selItems().map(clone),moved:false,alt:e.altKey};renderOv();return}
+      V.drag={kind:'move',m0:m,orig:selItems().map(clone),moved:false,alt:e.altKey,pen:e.pointerType==='pen',was,t0:Date.now(),x:e.clientX,y:e.clientY,it};renderOv();
+      /* Pencil: a long press without moving opens the item's menu, as a finger does */
+      if(e.pointerType==='pen'){const dr=V.drag;clearTimeout(penT);penT=setTimeout(()=>{if(V.drag!==dr||dr.moved)return;V.drag=null;ctxMenu({clientX:dr.x,clientY:dr.y},it)},520)}return}
     const pe=pageEdge(e);if(pe){hist();V.drag={kind:'page',edge:pe,m0:m,p0:{w:P().w,h:P().h},orig:P().items.map(clone),moved:false};return}
     if(!e.shiftKey&&V.sel.length){V.sel=[];renderProps()}V.mq={x0:m.x,y0:m.y,x1:m.x,y1:m.y,add:e.shiftKey?V.sel.slice():[]};V.drag={kind:'mq'};renderOv();return}
   if(t==='dim'||t==='note'){const q=snapPt(m),k=t==='note'?'note':(UI.dimK||'h'),d=V.dd||(V.dd={k,pts:[],hover:null}),need=k==='ang'?3:2;
@@ -789,7 +790,9 @@ function renderOvDraft(pts){renderOv();const ov=$('#ov');ov.insertAdjacentHTML('
 function endPtr(e){if(e.pointerType==='touch'){const t=V.tap;if(t&&t.id===e.pointerId){V.tap=null;clearTimeout(tapT);if(e.type==='pointerup')tapSel(t)}return}const dr=V.drag;V.drag=null;stage.classList.remove('panning');if(!dr)return;
   if(dr.kind==='pnode'){return}
   if(dr.kind==='mq'){V.mq=null;renderOv();renderProps();return}
-  if(dr.kind==='move'){V.snapM=[];if(dr.moved)save();renderOv();renderProps();return}
+  if(dr.kind==='move'){clearTimeout(penT);V.snapM=[];if(dr.moved)save();renderOv();renderProps();
+    /* Pencil: a short tap on what was already chosen opens its menu (a chosen text opens for typing) */
+    if(dr.pen&&!dr.moved&&dr.was&&Date.now()-dr.t0<400){if(dr.it.type==='text'&&V.sel.length===1)enterEdit(dr.it);else ctxMenu({clientX:dr.x,clientY:dr.y},dr.it)}return}
   if(dr.kind==='resize'||dr.kind==='rot'||dr.kind==='pt'||dr.kind==='cp'||dr.kind==='off'||dr.kind==='page'){V.snapM=[];if(!dr.moved)H.u.pop();else{save();if(dr.kind==='page')renderPanel()}renderOv();return}
   if(dr.kind==='make'){V.snapM=[];makeItem(dr)}}
 stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
