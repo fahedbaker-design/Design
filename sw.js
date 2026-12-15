@@ -3,7 +3,7 @@
    Deletes only its own caches. */
 const V='design-1.6.2';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
-const SC=['https://fbs-core.web.app/1/studio.css?v=1.32.0','https://fbs-core.web.app/1/icons.js?v=1.32.0','https://fbs-core.web.app/1/studio.js?v=1.32.0','https://fbs-core.web.app/1/brand/letters/Design-icon.svg'];
+const SC=['https://fbs-core.web.app/1/studio.css?v=1.34.0','https://fbs-core.web.app/1/icons.js?v=1.34.0','https://fbs-core.web.app/1/studio.js?v=1.34.0','https://fbs-core.web.app/1/brand/letters/Design-icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(CORE);await Promise.all(SC.map(u=>c.add(u).catch(()=>{})));await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&/^design-/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
