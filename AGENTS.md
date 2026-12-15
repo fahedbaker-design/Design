@@ -4,6 +4,19 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-15: Design 1.6.0 = core 1.27.1 adopted (Claude, thread «ارتقاء بواجهة Studio وتجربة الاستخدام», account B; Design PR 4, stacked on PR 3)
+- User said «نفذ» to the plan (adopt core 1.22 → 1.27). Rules: Studio-core README 29–44. Before/after images: project files `design/ux-1.6.0/`.
+- Panel (rules 31, 32): top row = panel button, tabs, ⋮ only (no +). «صفحات» tab: document row (name, double-click renames in place; ↕ opens the documents menu: the documents, new, duplicate, delete); + in the «الصفحات» and «الطبقات» title rows; layer rename in place (`Studio.treeRename`). The document settings sheet is gone; the unit is in Properties under «المستند» with nothing chosen. Panel hugs its content (no full-height rule).
+- Properties: two field columns + the 32 side column. Field labels are icons with the word in the tooltip (W move-horizontal, H move-vertical, rotate-cw, margins arrow-*-to-line, bleed square-dashed, grid ruler / grid-3x3, text a-large-small / line-height / letter-spacing, blur droplet). Side column: orientation beside W/H of the page, ratio lock (link-2 / unlink-2, `UI.lockR`) beside W/H of items, ⚙ beside stroke width (caps and corners menu). Optional sections: − / + (fill, stroke, blur), eye (print frame, grid), magnet (snap); no switches.
+- Item head = name only. New «ترتيب» section: align ×6 (one item aligns to the page), distribute centres / equal gaps h·v (3+ items), flip h·v (points, curve handles, rotation, gradient angle and dimension offsets mirror; text and pictures keep their reading), front / back. The item menu (right click, long press) = copy, paste, duplicate, to layer, delete; empty canvas menu = paste, select all, grid, snap, fit.
+- Fill / stroke = `Studio.paintRow` (one row) + `Studio.paintPop`; the local gradient editor is gone. While the pop-up is open, `Studio.gradHandle` draws the direction on the shape (no angle field). A plain paint may now be `{c, a}` when its opacity is below 100% (see Data).
+- Canvas: grips from `Studio.hnd` (rule 42: box 8, node, ctl circle, dimension handle = key diamond), hit radius `Studio.H.hitNow()`, resize cursors, rotate zone 16 px outside a corner of one shape (Shift = 15°), hover outline. `Studio.edgeNums` replaces the numbered edges (always on, document unit, chosen range in blue, size pill: tap → type W × H). `Studio.zoomCtl` (− 100% +) in the bottom start corner; the toolbar lost «ملاءمة» and «إخفاء الواجهة».
+- Mouse and fingers through `Studio.pan({wheel:true})`: wheel pans, ⌘/Ctrl + wheel or pinch zooms at the cursor, middle / right drag and Space + drag pan, middle double-click fits; one finger pans, a tap chooses, a long press opens the menu (fingers no longer draw or move items: pen and mouse do). Two / three finger tap = undo / redo.
+- Keys in `Studio.cmd`: tool letters V T L R E P I W D N (off in the «معماري» workspace, `init({cad:true})`), G grid, S snap; ⌘ keys listed (Design's own handler still runs them, with ⌘ or Ctrl); zoom ⌘+ ⌘− ⇧0 ⇧1 ⇧2 from zoomCtl. F and ⌘0 / ⌘1 are gone (⇧1 fit, ⇧0 100%).
+- Local until core has them: three Lucide icons (arrow-up/down/left-to-line) put into STUDIO_ICONS in index.html.
+- Not yet: CAD command line and crossing selection (Design 1.7.0), resize handles on rotated items, guides.
+- Core note for A: the registry matches ⌘ only; Ctrl on Windows / Linux does not run ⌘ entries (kOf gives ⌃). Design keeps its own ⌘/Ctrl handler for that reason.
+
 ### 2026-12-14: Design 1.4.0 + 1.5.0 (Claude, Design thread, account B; Design PR 3, with 1.3.1)
 - 1.4.0 line types (user): «النمط» solid · dashed · dotted · centre · hidden (`st.d` 0–4) and «المقياس» `st.ds` (mm, the pattern's length, apart from the width; old items: 10 × width). Round / square caps are taken off the dash and given to the gap.
 - 1.4.0 start / end marks for lines, open paths, dimensions and callouts: `st.s0`, `st.s1` = none · arrow (closed) · open · dot · circle · tick, size `st.es` (mm, apart from the width). SVG <marker> with markerUnits userSpaceOnUse.
@@ -50,7 +63,7 @@ doc  = {v:1, id, name, unit:'mm'|'cm'|'in', layers:[{id,n,show,lock}] (bottom fi
 style= {id, n, font, size(pt), lead(pt), track(1/1000 em), wt, align:'start'|'center'|'end'|'justify', color}
 page = {id, size:'A3'|…|'custom', w, h (mm), mg:{t,b,l,r}|null, bleed, grid:{on, main(mm), sub(parts)}, items:[item]}
 item = {id, ly (layer id), type, x, y, w, h, rot(deg), st:{c:paint, w(mm), d(0 solid|1 dashed|2 dotted), cap, join}|null, fill:paint|null, blur?:{r(mm), lens}}
-  paint = '#rrggbb' | {type:'linear'|'radial', angle(°, 0 = right, counter-clockwise), stops:[{o 0–1, c, a 0–1}]}
+  paint = '#rrggbb' | {c:'#rrggbb', a 0–1} (1.6.0: a colour below 100% opacity) | {type:'linear'|'radial', angle(°, 0 = right, counter-clockwise), stops:[{o 0–1, c, a 0–1}]}
   rect, ellipse, image (src = id in store `img`, a Blob), view (scale, cam:'persp'|'plan'|'elev', src:null — later {app:'Build', model, cam})
   line, path: pts:[[x,y]…] (+ closed for path), no x/y/w/h; path may have cv:[null | {i:[dx,dy]|null, o:[dx,dy]|null, s:smooth}] beside pts (handle offsets from the node)
   text: paras:[{t, s:style id, o:{overrides}}], dir:'auto'|'rtl'|'ltr'
