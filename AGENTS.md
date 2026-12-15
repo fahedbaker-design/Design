@@ -8,7 +8,7 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 - The 4 selection edge numbers are blue pills (core `Studio.edgeNums` `onEdge`): start value moves the selection, end value moves only that edge (resize). One 4 px gap for numbers and pills.
 - Selection box: 4 corner grips only; each whole edge resizes its side (`Studio.boxEdge`: 32 pen / mouse, 44 finger, none under 24 px so the drag moves), resize cursor on hover (`edgeHandle` in index.html).
 - Core `?v=1.36.0` (was 1.28.0; 1.29.0 confirm / edit box / save not yet adopted in Design's own code: next step). Images: project files `design/1.6.2/`.
-- Next: merge core 1.36.0, then PR 3, then this PR. Then 1.7.0 (CAD command line, crossing selection, handles on rotated items).
+- Merged with core 1.36.0 and PR 3 (user «ادمج» 2026-12-15 15:44 Gaza). Next: adopt core 1.29–1.33 (Studio.confirm, inline rename + drag / drop for pages and layers, «خصائص…» in ⋮, unified field), then 1.7.0 (CAD command line, crossing selection, handles on rotated items).
 
 ### 2026-12-15: HANDOFF TO ASSISTANT C (user moved Design, Build, Animate to C; Claude, Design thread, account B)
 - State: live = 1.3.0 (fbs-design.web.app). **Design PR 3 open** (branch `claude/project-thread-f38mci`) = 1.3.1 → 1.6.1 (one-shot tools, line types + end marks, dimensions + callouts, core 1.27.1 adoption, item menu by long press / tap on chosen item, core 1.28.0 file names + save window). Waits for the user's merge OK; screenshots were shown in the B thread.
