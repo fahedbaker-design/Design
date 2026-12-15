@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Design"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfbfbf"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Design</title>
-<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.36.0">
+<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.37.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Inter:wght@300;400;500;700&display=swap">
 <style>
@@ -82,11 +82,11 @@
   <input type="file" id="fDoc" hidden>
 </div>
 <div id="print"></div>
-<script src="https://fbs-core.web.app/1/icons.js?v=1.36.0"></script>
-<script src="https://fbs-core.web.app/1/studio.js?v=1.36.0"></script>
+<script src="https://fbs-core.web.app/1/icons.js?v=1.37.0"></script>
+<script src="https://fbs-core.web.app/1/studio.js?v=1.37.0"></script>
 <script>
 'use strict';
-const APP_VER='1.6.2';
+const APP_VER='1.6.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const L=(ar,en)=>Studio.tr(ar,en);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,7 +165,7 @@ function updUndo(){const u=$('#hUndo'),r=$('#hRedo');if(u)u.disabled=!H.u.length
 const V={k:2,tx:0,ty:0,tool:'sel',sel:[],node:null,edit:null,paraSel:null,drag:null,snapM:[],mq:null,draft:null,space:false,hover:null};
 const sx=x=>V.tx+x*V.k,sy=y=>V.ty+y*V.k;
 function toMM(e){const r=$('#stage').getBoundingClientRect();return {x:(e.clientX-r.left-V.tx)/V.k,y:(e.clientY-r.top-V.ty)/V.k}}
-var ZC=null;   /* the «100%» zoom control (core 1.27.0, rule 38) */
+var ZC=null,WS=null;   /* the «100%» zoom control (core 1.27.0, rule 38) */
 function setView(){$('#world').style.transform=`translate(${V.tx}px,${V.ty}px) scale(${V.k/Q})`;renderOv();if(ZC)ZC.sync()}
 function freeArea(){const W=innerWidth,Hh=innerHeight,cs=getComputedStyle(document.documentElement),px=k=>parseFloat(cs.getPropertyValue(k))||0;
   let l=px('--m'),r=W-px('--m');const rtl=document.dir==='rtl';
@@ -422,7 +422,8 @@ function renderOv(){const ov=$('#ov');if(!D){ov.innerHTML='';return}if(Math.abs(
   Studio.edgeNums(ov,{page:{x:X(0),y:Y(0),w:p.w*V.k,h:p.h*V.k},k:V.k*u,digits:UDEC[D.unit]-1,sel:b0?{x:b0.x/u,y:b0.y/u,w:b0.w/u,h:b0.h/u}:null,onSize:(w,h)=>sizeSel(w*u,h*u),
     onEdge:(sd,v)=>{if(sd==='x0')fieldSet('x',String(v));else if(sd==='y0')fieldSet('y',String(v));else if(sd==='x1'&&v*u>b0.x)fieldSet('w',String(v-b0.x/u));else if(sd==='y1'&&v*u>b0.y)fieldSet('h',String(v-b0.y/u))}});
   if(PO&&its.length===1&&!isLine(its[0])&&!its[0].rot&&document.querySelector('.s-ppop')){const it=its[0],g=getPaint(it,PO),b=bb(it);let first=true;
-    Studio.gradHandle(ov,{x:X(b.x),y:Y(b.y),w:b.w*V.k,h:b.h*V.k},g,(deg,done)=>{if(first){hist();first=false}g.angle=deg;renderPage();if(done){save();renderOv()}})}}
+    Studio.gradHandle(ov,{x:X(b.x),y:Y(b.y),w:b.w*V.k,h:b.h*V.k},g,(deg,done)=>{if(first){hist();first=false}g.angle=deg;renderPage();if(done){save();renderOv()}})}
+  if(V.cmd)cmdDraw()}
 const BOXCUR=['nwse-resize','ns-resize','nesw-resize','ew-resize','nwse-resize','ns-resize','nesw-resize','ew-resize'];
 /* W × H typed in the size pill (mm) */
 function sizeSel(w,h){const its=selItems();if(!its.length||!(w>0)||!(h>0))return;const b=its.length===1&&isLine(its[0])?bb(its[0]):unionBB(its);hist();scaleItems(its.map(clone),b.x,b.y,b.w>0?w/b.w:1,b.h>0?h/b.h:1);renderPage();renderOv();renderProps();save()}
@@ -733,12 +734,13 @@ function hitHandle(e){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y
 function pageEdge(e){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,p=P(),T=6;
   const inY=y>=sy(0)-T&&y<=sy(p.h)+T,inX=x>=sx(0)-T&&x<=sx(p.w)+T;
   if(inY&&Math.abs(x-sx(p.w))<=T)return 'r';if(inY&&Math.abs(x-sx(0))<=T)return 'l';if(inX&&Math.abs(y-sy(p.h))<=T)return 'b';if(inX&&Math.abs(y-sy(0))<=T)return 't';return null}
-stage.addEventListener('pointerdown',e=>{if(!D||e.target.closest('.s-zoom,.s-epill,.s-eed'))return;
+stage.addEventListener('pointerdown',e=>{if(!D||e.target.closest('.s-zoom,.s-botbar,.s-epill,.s-eed'))return;
   if(V.edit){const ed=editorEl();if(ed&&ed.contains(e.target))return;exitEdit()}
   if(e.pointerType==='touch'){clearTimeout(tapT);if(V.tap){V.tap=null;return}const t=V.tap={x:e.clientX,y:e.clientY,id:e.pointerId,it:V.tool==='sel'?hitTop(toMM(e)):null};
     tapT=setTimeout(()=>{if(V.tap!==t)return;V.tap=null;if(t.it&&!V.sel.includes(t.it.id)){V.sel=[t.it.id];renderOv();renderProps()}if(V.tool==='sel')ctxMenu({clientX:t.x,clientY:t.y},t.it)},520);return}
   if(e.button!==0)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
   const m=toMM(e);
+  if(V.cmd){const q=snapPt(m);cmdClick([q.x,q.y]);return}   /* 1.6.3: a command takes the click as its next point */
   const t=V.tool;
   if(t==='sel'){const hd=hitHandle(e),rz=!hd&&rotZone(e);
     if(rz){hist();const b=bb(rz),c={x:b.x+b.w/2,y:b.y+b.h/2};V.drag={kind:'rot',it:rz,c,a0:Math.atan2(m.y-c.y,m.x-c.x),r0:rz.rot||0,moved:false};return}
@@ -761,6 +763,7 @@ stage.addEventListener('pointerdown',e=>{if(!D||e.target.closest('.s-zoom,.s-epi
 stage.addEventListener('pointermove',e=>{if(!D)return;
   if(e.pointerType==='touch'){if(V.tap&&Math.hypot(e.clientX-V.tap.x,e.clientY-V.tap.y)>10){V.tap=null;clearTimeout(tapT)}return}
   const dr=V.drag,m=toMM(e);
+  if(!dr&&V.cmd){const q=snapPt(m);V.cmd.hover=[q.x,q.y];renderOv();return}
   if(!dr){if(V.tool==='sel'&&e.pointerType!=='touch'){const hd=hitHandle(e),hv=!hd&&hitTop(m),pe=!hd&&!hv&&pageEdge(e);stage.classList.toggle('ew',pe==='l'||pe==='r');stage.classList.toggle('ns',pe==='t'||pe==='b');
       stage.style.cursor=hd&&hd.edge?Studio.edgeCur[hd.edge]:!hd&&rotZone(e)?ROTCUR:'';const id=hv&&!V.sel.includes(hv.id)?hv.id:null;if(id!==(V.hov||null)){V.hov=id;renderOv()}}
     if(V.dd){const q=snapPt(m);V.dd.hover=[q.x,q.y];renderOv();return}
@@ -845,8 +848,77 @@ function selAll(){V.sel=P().items.filter(editable).map(i=>i.id);renderOv();rende
 function toggleGrid(){hist();P().grid.on=!P().grid.on;afterPage()}
 function toggleSnap(){UI.snap.on=!UI.snap.on;uiSave();renderProps();toast(UI.snap.on?L('الالتقاط يعمل','Snap on'):L('الالتقاط متوقف','Snap off'))}
 Studio.pan(stage,{wheel:true,get cad(){return Studio.workspace()==='cad'},move:(dx,dy)=>{V.tx+=dx;V.ty+=dy;setView()},zoom:(k,cx,cy)=>zoomAt(k,cx,cy),fit:()=>fit(),
-  ok:e=>!e.target.closest('.s-zoom')&&!(V.edit&&editorEl()&&editorEl().contains(e.target))});
+  ok:e=>!e.target.closest('.s-zoom,.s-botbar')&&!(V.edit&&editorEl()&&editorEl().contains(e.target))});
 ZC=Studio.zoomCtl(stage,{get:()=>V.k/PXMM,set:z=>zoomAt(z*PXMM/V.k),fit:()=>fit(),sel:()=>{const s=selItems();if(s.length)fit(unionBB(s))},min:.05/PXMM*4,max:80/PXMM});
+/* ---------- 1.6.3 workspace tabs and the «معماري» command line (core Studio.wsCtl, user 2026-12-15) ----------
+   AutoCAD names: L line · REC rectangle · C circle · PL path · T text · DIM dimension · M move · CO copy · RO rotate · E erase.
+   A point is a click (snapped) or typed in the document unit: x,y (on the page) · @dx,dy (from the last point) · d<a (length and angle,
+   0 = right, 90 = up) · d alone (along the pointer's direction). REC takes w,h; C takes the radius; RO takes the angle.
+   Enter or Space on an empty line ends PL (C closes it) or repeats the last command; Esc cancels. One shape per command (rule 41). */
+const CMDS={L:'line',LINE:'line',REC:'rect',RECTANG:'rect',C:'circle',CIRCLE:'circle',PL:'pline',PLINE:'pline',T:'text',TEXT:'text',DIM:'dim',M:'move',MOVE:'move',CO:'copy',CP:'copy',COPY:'copy',RO:'rotate',ROTATE:'rotate',E:'erase',ERASE:'erase'};
+const CMDN={line:['خط','Line'],rect:['مستطيل','Rectangle'],circle:['دائرة','Circle'],pline:['مسار','Path'],text:['نص','Text'],move:['تحريك','Move'],copy:['نسخ','Copy'],rotate:['تدوير','Rotate']};
+let cmdLast='';
+function cmdPrompt(){if(!WS)return;const c=V.cmd;if(!c){WS.line.prompt('');return}const n=CMDN[c.n],nm=n?L(n[0],n[1]):'';let t='';
+  if(c.n==='rotate')t=L('الزاوية','Angle');
+  else if(c.n==='circle')t=c.pts.length?L('نصف القطر','Radius'):L('المركز','Centre');
+  else if(c.n==='rect')t=c.pts.length?L('الزاوية المقابلة أو العرض,الارتفاع','Other corner or w,h'):L('الزاوية الأولى','First corner');
+  else if(c.n==='move'||c.n==='copy')t=c.pts.length?L('النقطة الثانية','Second point'):L('نقطة الأساس أو @dx,dy','Base point or @dx,dy');
+  else if(c.n==='pline')t=c.pts.length?L('النقطة التالية، Enter للإنهاء، C للإغلاق','Next point, Enter ends, C closes'):L('النقطة الأولى','First point');
+  else if(c.n==='text')t=L('مكان النص','Text place');
+  else t=c.pts.length?L('النقطة التالية','Next point'):L('النقطة الأولى','First point');
+  WS.line.prompt(nm+': '+t)}
+function cmdCancel(){if(!V.cmd)return;V.cmd=null;cmdPrompt();renderOv()}
+function cmdStart(n){if(V.edit)exitEdit();if(V.draft)finishPath();V.dd=null;V.cmd=null;
+  if(n==='erase'){if(V.sel.length)delSel();else toast(L('حدّد عناصر أولاً','Select items first'));return}
+  if(n==='dim'){setTool('dim');return}
+  if((n==='move'||n==='copy'||n==='rotate')&&!V.sel.length){toast(L('حدّد عناصر أولاً','Select items first'));return}
+  if(V.tool!=='sel'){V.tool='sel';renderBar();stageCursor()}V.cmd={n,pts:[],hover:null};cmdPrompt();renderOv()}
+/* a typed point (document unit → mm) */
+function cmdPt(t,c){const u=UNITS[D.unit],last=c.pts[c.pts.length-1],n=v=>parseFloat(String(v).replace('،','.'));t=t.replace(/\s+/g,'');let m;
+  if((m=t.match(/^@?(-?[\d.]+)<(-?[\d.]+)$/))&&last){const d=n(m[1])*u,a=n(m[2])*Math.PI/180;return [last[0]+d*Math.cos(a),last[1]-d*Math.sin(a)]}
+  if((m=t.match(/^@(-?[\d.]+)[,،](-?[\d.]+)$/))){const b=last||[0,0];return [b[0]+n(m[1])*u,b[1]+n(m[2])*u]}
+  if((m=t.match(/^(-?[\d.]+)[,،](-?[\d.]+)$/)))return [n(m[1])*u,n(m[2])*u];
+  if((m=t.match(/^(-?[\d.]+)$/))&&last){const h=c.hover||[last[0]+1,last[1]],dx=h[0]-last[0],dy=h[1]-last[1],L0=Math.hypot(dx,dy)||1,d=n(m[1])*u;return [last[0]+dx/L0*d,last[1]+dy/L0*d]}
+  return null}
+function cmdRun(t){const c=V.cmd,up=t.toUpperCase();
+  if(!c){if(!t){if(cmdLast)cmdStart(cmdLast);return}const n=CMDS[up];if(!n){toast(L('أمر غير معروف: ','Unknown command: ')+t);return}cmdLast=n;cmdStart(n);return}
+  if(!t){if(c.n==='pline')cmdPline(false);else cmdCancel();return}
+  if(c.n==='pline'&&up==='C'){cmdPline(true);return}
+  const u=UNITS[D.unit],num=parseFloat(t.replace('،','.'));
+  if(c.n==='rotate'&&isFinite(num)){cmdRotate(num);return}
+  if(c.n==='circle'&&c.pts.length&&/^-?[\d.]+$/.test(t)){cmdCircle(Math.abs(num)*u);return}
+  if(c.n==='rect'&&c.pts.length){const m=t.replace(/\s+/g,'').match(/^(-?[\d.]+)[,،](-?[\d.]+)$/);if(m){const a=c.pts[0];cmdAdd([a[0]+parseFloat(m[1])*u,a[1]+parseFloat(m[2])*u]);return}}
+  if((c.n==='move'||c.n==='copy')&&!c.pts.length&&/^@/.test(t)){const q=cmdPt(t,{pts:[[0,0]]});if(q){c.pts.push([0,0]);cmdAdd(q)}return}
+  const q=cmdPt(t,c);if(!q){toast(L('قيمة غير مفهومة','Value not understood'));return}cmdAdd(q)}
+function cmdClick(q){if(!V.cmd)return;if(V.cmd.n==='circle'&&V.cmd.pts.length){const a=V.cmd.pts[0];cmdCircle(Math.hypot(q[0]-a[0],q[1]-a[1]));return}cmdAdd(q)}
+function cmdAdd(q){const c=V.cmd;c.pts.push(q);c.hover=null;const n=c.pts.length;
+  if(c.n==='text'){V.cmd=null;cmdPrompt();V.drag={kind:'make',t:'text',a:{x:q[0],y:q[1]},b:{x:q[0],y:q[1]}};const dr=V.drag;V.drag=null;makeItem(dr);return}
+  if(c.n==='line'&&n===2){V.cmd=null;cmdPrompt();makeItem({t:'line',a:{x:c.pts[0][0],y:c.pts[0][1]},b:{x:q[0],y:q[1]}});return}
+  if(c.n==='rect'&&n===2){V.cmd=null;cmdPrompt();const a=c.pts[0];if(Math.abs(q[0]-a[0])<1e-6||Math.abs(q[1]-a[1])<1e-6){renderOv();return}makeItem({t:'rect',a:{x:a[0],y:a[1]},b:{x:q[0],y:q[1]}});return}
+  if((c.n==='move'||c.n==='copy')&&n===2){V.cmd=null;cmdPrompt();const dx=q[0]-c.pts[0][0],dy=q[1]-c.pts[0][1];hist();let its=selItems();
+    if(c.n==='copy'){const k=its.map(it=>{const x=clone(it);x.id=uid();return x});P().items.push(...k);V.sel=k.map(i=>i.id);its=k}
+    moveItems(its.map(clone),dx,dy);renderPage();renderOv();renderProps();save();return}
+  cmdPrompt();renderOv()}
+function cmdCircle(r){const c=V.cmd,a=c.pts[0];V.cmd=null;cmdPrompt();if(!(r>0)){renderOv();return}makeItem({t:'ellipse',a:{x:a[0]-r,y:a[1]-r},b:{x:a[0]+r,y:a[1]+r}})}
+function cmdPline(close){const c=V.cmd;V.cmd=null;cmdPrompt();if(c.pts.length<2){renderOv();return}V.tool='path';V.draft={pts:c.pts.slice(),cv:c.pts.map(()=>null),hover:null};finishPath(close&&c.pts.length>2)}
+/* RO: the angle turns the selection about its centre, counter-clockwise as in AutoCAD */
+function cmdRotate(deg){V.cmd=null;cmdPrompt();const its=selItems();if(!its.length)return;const b=unionBB(its),cx=b.x+b.w/2,cy=b.y+b.h/2,t=-deg*Math.PI/180,co=Math.cos(t),si=Math.sin(t);
+  const rp=([x,y])=>[cx+(x-cx)*co-(y-cy)*si,cy+(x-cx)*si+(y-cy)*co],rv=([x,y])=>[x*co-y*si,x*si+y*co];hist();
+  for(const it of its){if(isLine(it)){it.pts=it.pts.map(rp);if(it.cv)it.cv=it.cv.map(v=>v&&Object.assign({},v,{i:v.i&&rv(v.i),o:v.o&&rv(v.o)}))}
+    else{const m=rp([it.x+it.w/2,it.y+it.h/2]);it.x=m[0]-it.w/2;it.y=m[1]-it.h/2;let a=(it.rot||0)-deg;a=((a%360)+540)%360-180;it.rot=+a.toFixed(2)}}
+  renderPage();renderOv();renderProps();save()}
+/* the rubber band of the command being typed */
+function cmdDraw(){const c=V.cmd;if(!c||!c.pts.length)return;const ov=$('#ov'),h=c.hover,a=c.pts[c.pts.length-1],X=sx,Y=sy;let s='';
+  if(c.n==='pline')s=`<polyline class="dr" points="${c.pts.concat(h?[h]:[]).map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>`;
+  else if(h&&c.n==='rect')s=`<polyline class="dr" points="${[[a[0],a[1]],[h[0],a[1]],[h[0],h[1]],[a[0],h[1]],[a[0],a[1]]].map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>`;
+  else if(h&&c.n==='circle'){const r=Math.hypot(h[0]-a[0],h[1]-a[1])*V.k;s=`<circle class="dr" cx="${X(a[0])}" cy="${Y(a[1])}" r="${r}" fill="none"/>`}
+  else if(h)s=`<line class="dr" x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(h[0])}" y2="${Y(h[1])}"/>`;
+  s+=c.pts.map(([x,y])=>`<circle class="sp1" cx="${X(x)}" cy="${Y(y)}" r="3"/>`).join('');ov.insertAdjacentHTML('beforeend',s)}
+WS=Studio.wsCtl(ZC,{cmd:{run:cmdRun,cancel:cmdCancel}});
+document.addEventListener('studio-workspace',()=>{cmdCancel();renderBar&&renderBar()});
+/* 1.6.3 (core Studio.keepVisible, user 2026-12-15): text typed on the page stays above the iPad keyboard; the page slides back after */
+Studio.keepVisible.hook=(el,dy)=>{const ed=editorEl();if(!ed||!ed.contains(el))return null;V.ty-=dy;setView();return ()=>{V.ty+=dy;setView()}};
+
 
 /* ---------- keyboard ---------- */
 const typing=e=>{const t=e.target;return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))};
@@ -857,7 +929,7 @@ document.addEventListener('keydown',e=>{if(!D||e.defaultPrevented)return;if(typi
   if(mod&&c==='KeyP'){e.preventDefault();printDoc();return}if(mod&&c==='KeyS'){e.preventDefault();saveFile();return}if(mod&&c==='KeyO'){e.preventDefault();openFile();return}
   if(mod&&c==='BracketRight'){e.preventDefault();arrange(1);return}if(mod&&c==='BracketLeft'){e.preventDefault();arrange(-1);return}
   if(mod)return;
-  if(c==='Escape'){if(V.dd){V.dd=null;renderOv();return}if(V.draft){finishPath();return}if(V.drag){cancelDrag();return}if(V.sel.length){V.sel=[];renderOv();renderProps()}else if(V.tool!=='sel')setTool('sel');return}
+  if(c==='Escape'){if(V.cmd){cmdCancel();return}if(V.dd){V.dd=null;renderOv();return}if(V.draft){finishPath();return}if(V.drag){cancelDrag();return}if(V.sel.length){V.sel=[];renderOv();renderProps()}else if(V.tool!=='sel')setTool('sel');return}
   if(c==='Enter'){if(V.draft){finishPath();return}const s=selItems();if(s.length===1&&s[0].type==='text'){e.preventDefault();enterEdit(s[0])}return}
   if(c==='Backspace'||c==='Delete'){e.preventDefault();const s=selItems();if(V.node!=null&&s.length===1&&s[0].type==='path'){hist();if(delNode(s[0],V.node)){V.node=null;renderPage();renderOv();renderProps();save();return}H.u.pop()}V.node=null;delSel();return}
   if(c.startsWith('Arrow')&&V.sel.length){e.preventDefault();const p=P(),st=e.shiftKey?(p.grid.on?p.grid.main:10):(p.grid.on&&UI.snap.on&&UI.snap.g?gstep(p):1);
