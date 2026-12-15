@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Design"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfbfbf"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Design</title>
-<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.28.0">
+<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.36.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Inter:wght@300;400;500;700&display=swap">
 <style>
@@ -82,11 +82,11 @@
   <input type="file" id="fDoc" hidden>
 </div>
 <div id="print"></div>
-<script src="https://fbs-core.web.app/1/icons.js?v=1.28.0"></script>
-<script src="https://fbs-core.web.app/1/studio.js?v=1.28.0"></script>
+<script src="https://fbs-core.web.app/1/icons.js?v=1.36.0"></script>
+<script src="https://fbs-core.web.app/1/studio.js?v=1.36.0"></script>
 <script>
 'use strict';
-const APP_VER='1.6.1';
+const APP_VER='1.6.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const L=(ar,en)=>Studio.tr(ar,en);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -419,7 +419,8 @@ function renderOv(){const ov=$('#ov');if(!D){ov.innerHTML='';return}if(Math.abs(
   /* page-edge numbers in the document unit, the chosen range and the size pill (tap: type W × H) */
   later.forEach(f=>f());   /* grips first: the size pill and the numbers sit above their hit areas */
   const u=UNITS[D.unit],b0=its.length&&!V.edit?(its.length===1&&isLine(its[0])?bb(its[0]):unionBB(its)):null;
-  Studio.edgeNums(ov,{page:{x:X(0),y:Y(0),w:p.w*V.k,h:p.h*V.k},k:V.k*u,digits:UDEC[D.unit]-1,sel:b0?{x:b0.x/u,y:b0.y/u,w:b0.w/u,h:b0.h/u}:null,onSize:(w,h)=>sizeSel(w*u,h*u)});
+  Studio.edgeNums(ov,{page:{x:X(0),y:Y(0),w:p.w*V.k,h:p.h*V.k},k:V.k*u,digits:UDEC[D.unit]-1,sel:b0?{x:b0.x/u,y:b0.y/u,w:b0.w/u,h:b0.h/u}:null,onSize:(w,h)=>sizeSel(w*u,h*u),
+    onEdge:(sd,v)=>{if(sd==='x0')fieldSet('x',String(v));else if(sd==='y0')fieldSet('y',String(v));else if(sd==='x1'&&v*u>b0.x)fieldSet('w',String(v-b0.x/u));else if(sd==='y1'&&v*u>b0.y)fieldSet('h',String(v-b0.y/u))}});
   if(PO&&its.length===1&&!isLine(its[0])&&!its[0].rot&&document.querySelector('.s-ppop')){const it=its[0],g=getPaint(it,PO),b=bb(it);let first=true;
     Studio.gradHandle(ov,{x:X(b.x),y:Y(b.y),w:b.w*V.k,h:b.h*V.k},g,(deg,done)=>{if(first){hist();first=false}g.angle=deg;renderPage();if(done){save();renderOv()}})}}
 const BOXCUR=['nwse-resize','ns-resize','nesw-resize','ew-resize','nwse-resize','ns-resize','nesw-resize','ew-resize'];
@@ -433,7 +434,11 @@ function handles(){const its=selItems();if(!its.length||V.edit)return [];
       let x=(n[0]+n[L-2])/2,y=(n[1]+n[L-1])/2;if(it.k==='ang'){const c=it.pts[0],r=Math.abs(it.off||10),a=Math.atan2(y-c[1],x-c[0]);x=c[0]+r*Math.cos(a);y=c[1]+r*Math.sin(a)}H.push({off:true,sx:sx(x),sy:sy(y)})}
     const i=V.node,c=path&&i!=null&&i<it.pts.length&&it.cv&&it.cv[i];if(c){const P0=it.pts[i];for(const s of['i','o'])if(c[s])H.push({cp:i,side:s,ax:sx(P0[0]),ay:sy(P0[1]),sx:sx(P0[0]+c[s][0]),sy:sy(P0[1]+c[s][1])})}return H}
   if(its.some(it=>it.rot&&!isLine(it)))return [];const b=unionBB(its);const xs=[b.x,b.x+b.w/2,b.x+b.w],ys=[b.y,b.y+b.h/2,b.y+b.h];
-  const H=[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1]];return H.map(([i,j],n)=>({h:n,i,j,sx:sx(xs[i]),sy:sy(ys[j])}))}
+  const H=[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1]];return H.map(([i,j],n)=>({h:n,i,j,sx:sx(xs[i]),sy:sy(ys[j])})).filter(q=>q.i!==1&&q.j!==1)}   /* 1.6.2 (rule 42): 4 corners only */
+/* 1.6.2 (rule 42, user 2026-12-15): each whole edge of the selection box resizes that side (Studio.boxEdge: 32 / 44 wide, none under 24 px) */
+const EDGE_H={t:[1,0,1],r:[2,1,3],b:[1,2,5],l:[0,1,7]};
+function edgeHandle(x,y){const its=selItems();if(!its.length||V.edit||(its.length===1&&isLine(its[0]))||its.some(it=>it.rot&&!isLine(it)))return null;const b=unionBB(its);
+  const sd=Studio.boxEdge(x,y,{x:sx(b.x),y:sy(b.y),w:b.w*V.k,h:b.h*V.k});if(!sd)return null;const [i,j,h]=EDGE_H[sd];return {h,i,j,edge:sd}}
 function renderAll(){renderPage();renderOv();renderPanel();renderBar()}
 
 /* ---------- Toolbar ---------- */
@@ -724,7 +729,7 @@ let penT=0;
 function tapSel(t){const it=t.it;if(it){if(V.sel.length===1&&V.sel[0]===it.id&&it.type==='text'){enterEdit(it);return}if(V.sel.includes(it.id)){ctxMenu({clientX:t.x,clientY:t.y},it);return}V.sel=[it.id]}else V.sel=[];V.node=null;renderOv();renderProps()}
 function ctxMenu(e,it){if(it)itemMenu(e);else canvasMenu(e)}
 stage.addEventListener('contextmenu',e=>{e.preventDefault();if(!D||e.target.closest('.s-zoom'))return;if(V.tool!=='sel')return;const it=hitTop(toMM(e));if(it&&!V.sel.includes(it.id)){V.sel=[it.id];renderOv();renderProps()}ctxMenu(e,it)});
-function hitHandle(e){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const H of handles().reverse())if(Studio.hndHit(x,y,H.sx,H.sy))return H;return null}
+function hitHandle(e){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const H of handles().reverse())if(Studio.hndHit(x,y,H.sx,H.sy))return H;return edgeHandle(x,y)}
 function pageEdge(e){const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,p=P(),T=6;
   const inY=y>=sy(0)-T&&y<=sy(p.h)+T,inX=x>=sx(0)-T&&x<=sx(p.w)+T;
   if(inY&&Math.abs(x-sx(p.w))<=T)return 'r';if(inY&&Math.abs(x-sx(0))<=T)return 'l';if(inX&&Math.abs(y-sy(p.h))<=T)return 'b';if(inX&&Math.abs(y-sy(0))<=T)return 't';return null}
@@ -757,7 +762,7 @@ stage.addEventListener('pointermove',e=>{if(!D)return;
   if(e.pointerType==='touch'){if(V.tap&&Math.hypot(e.clientX-V.tap.x,e.clientY-V.tap.y)>10){V.tap=null;clearTimeout(tapT)}return}
   const dr=V.drag,m=toMM(e);
   if(!dr){if(V.tool==='sel'&&e.pointerType!=='touch'){const hd=hitHandle(e),hv=!hd&&hitTop(m),pe=!hd&&!hv&&pageEdge(e);stage.classList.toggle('ew',pe==='l'||pe==='r');stage.classList.toggle('ns',pe==='t'||pe==='b');
-      stage.style.cursor=!hd&&rotZone(e)?ROTCUR:'';const id=hv&&!V.sel.includes(hv.id)?hv.id:null;if(id!==(V.hov||null)){V.hov=id;renderOv()}}
+      stage.style.cursor=hd&&hd.edge?Studio.edgeCur[hd.edge]:!hd&&rotZone(e)?ROTCUR:'';const id=hv&&!V.sel.includes(hv.id)?hv.id:null;if(id!==(V.hov||null)){V.hov=id;renderOv()}}
     if(V.dd){const q=snapPt(m);V.dd.hover=[q.x,q.y];renderOv();return}
     if(V.draft){const q=snapPt(m),l=V.draft.pts[V.draft.pts.length-1],c=e.shiftKey?constrain({x:l[0],y:l[1]},q):q;V.draft.hover=[c.x,c.y];renderOv()}return}
   if(dr.kind==='pnode'){const d=V.draft;if(!d)return;const P0=d.pts[dr.i];let dx=m.x-P0[0],dy=m.y-P0[1];if(e.shiftKey){const c=constrain({x:P0[0],y:P0[1]},m);dx=c.x-P0[0];dy=c.y-P0[1]}
