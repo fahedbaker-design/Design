@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Design"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfbfbf"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Design</title>
-<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.37.0">
+<link rel="stylesheet" href="https://fbs-core.web.app/1/studio.css?v=1.45.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Inter:wght@300;400;500;700&display=swap">
 <style>
@@ -41,7 +41,7 @@
 .s-grid>.s-field input{width:100%;min-width:0}
 .s-grid.g2{grid-template-columns:1fr 1fr}
 .s-field input{font-variant-numeric:tabular-nums}
-.s-li>.s-btn.ly{width:28px;height:28px}.s-li>.s-btn.ly svg.i{width:16px;height:16px}.s-li.lyoff>.l{opacity:.45}
+.s-li>.s-btn.ly{width:28px;height:28px}.s-li>.s-btn.ly svg.i{width:var(--ic);height:var(--ic)} /* 1.6.4 rule 65: list-row icon */.s-li.lyoff>.l{opacity:.45}
 .tgl{display:flex;gap:var(--g);flex-wrap:wrap}
 /* «ترتيب» (1.6.0, rule 31): icon rows on the 6 × 32 grid of the panel (6 × 32 + 5 × 8 = 232) */
 .arr{display:grid;grid-template-columns:repeat(6,var(--c));justify-content:space-between;gap:var(--g)}
@@ -82,11 +82,11 @@
   <input type="file" id="fDoc" hidden>
 </div>
 <div id="print"></div>
-<script src="https://fbs-core.web.app/1/icons.js?v=1.37.0"></script>
-<script src="https://fbs-core.web.app/1/studio.js?v=1.37.0"></script>
+<script src="https://fbs-core.web.app/1/icons.js?v=1.45.0"></script>
+<script src="https://fbs-core.web.app/1/studio.js?v=1.45.0"></script>
 <script>
 'use strict';
-const APP_VER='1.6.3';
+const APP_VER='1.6.4';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const L=(ar,en)=>Studio.tr(ar,en);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -461,7 +461,7 @@ function stageCursor(){const s=$('#stage');s.classList.toggle('cross',['line','r
 /* ---------- Panel ---------- */
 const fmtU=(mm,u)=>{u=u||D.unit;return String(+(mm/UNITS[u]).toFixed(UDEC[u]))};
 const fld=(f,k,v,unit,attrs)=>`<label class="s-field"${k&&k.ic?` data-tip="${esc(k.t)}"`:''}><span class="k">${k&&k.ic?Studio.ic(k.ic):esc(k)}</span><input data-f="${f}" inputmode="decimal" value="${esc(v)}"${attrs||''}>${unit?`<span class="u">${esc(unit)}</span>`:''}</label>`;
-const sel=(id,v,extra)=>`<button class="s-sel${extra||''}" data-sel="${id}"><span class="v">${v}</span>${Studio.ic('chevron-down')}</button>`;
+const sel=(id,v,extra)=>`<button class="s-sel${extra||''}" data-sel="${id}"><span class="v">${v}</span>${Studio.ic('chevrons-up-down')}</button>`;   /* 1.6.4 rule 19: ↕ on every .s-sel */
 const secT=(n,end)=>`<div class="s-st"><span class="n">${esc(n)}</span>${end||''}</div>`;
 const OPTIC={mg:['eye','eye-off'],grid:['eye','eye-off'],snap:['magnet','magnet']};
 const opt=(key,n,on,body)=>{const ic=OPTIC[key]||['minus','plus'];return `<div class="s-sec${on?'':' opt'}" data-opt="${key}"><div class="s-st"><span class="n">${esc(n)}</span><button class="s-btn${key==='snap'&&on?' on':''}" data-optb="${key}" data-on="${on?1:0}" data-ic="${on?ic[0]:ic[1]}" data-tk="${OPTIC[key]?(key==='snap'?'snapT':'showT'):(on?'optDel':'optAdd')}"></button></div>${body}</div>`};
@@ -545,7 +545,7 @@ $('#pgPane').addEventListener('dblclick',e=>{const r=e.target.closest('[data-doc
 function docMenu(at){Studio.pop(at,DOCS.slice().sort((a,b)=>b.t-a.t).map(d=>({ic:'book-open',t:d.name,on:d.id===D.id,act:()=>{if(d.id!==D.id)openDoc(d.id)}})).concat(['-',
   {ic:'plus',t:L('مستند جديد','New document'),act:addDoc},{ic:'copy-plus',t:L('تكرار','Duplicate'),act:dupDoc},{ic:'trash-2',t:L('حذف','Delete'),bad:true,act:askDelDoc}]),{arrow:true})}
 async function dupDoc(){if(V.edit)exitEdit();saveNow();const c=clone(D);c.id=uid();c.name=D.name+' '+L('(نسخة)','(copy)');c.t=Date.now();D=c;UI.doc=D.id;uiSave();H.u=[];H.r=[];V.sel=[];saveNow();DOCS.push({id:D.id,name:D.name,t:D.t});renderAll();fit()}
-function askDelDoc(){toast(L('حذف «','Delete «')+D.name+'»?',[[L('حذف','Delete'),delDoc],[L('إلغاء','Cancel'),()=>{}]])}
+async function askDelDoc(){if(await Studio.confirm({title:L('حذف «','Delete «')+D.name+L('»؟','»?'),text:L('يُحذف المستند من هذا الجهاز، ولا يعيده التراجع.','The document is deleted from this device; Undo does not bring it back.'),ok:L('حذف','Delete'),bad:true}))delDoc()}   /* 1.6.4: Studio.confirm for every delete */
 $('#pgPane').addEventListener('contextmenu',e=>{const r=e.target.closest('[data-pg]');if(!r)return;e.preventDefault();pageMenu(+r.dataset.pg,r)});
 longPress($('#pgPane'),'[data-pg]',r=>pageMenu(+r.dataset.pg,r));
 function longPress(root,selq,fn){let t=0,el=null;root.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;el=e.target.closest(selq);if(!el)return;t=setTimeout(()=>{fn(el);el=null},520)});
@@ -620,7 +620,8 @@ function newStyle(){const f=pfmt(targetParas()[0]);
 /* ---------- arrange, duplicate, delete, align ---------- */
 function arrange(d){const p=P(),ids=new Set(V.sel);hist();const a=p.items.filter(i=>ids.has(i.id)),rest=p.items.filter(i=>!ids.has(i.id));p.items=d>0?rest.concat(a):a.concat(rest);renderPage();renderOv();save()}
 function dupSel(off){const its=selItems();if(!its.length)return;hist();const o=off==null?5:off,n=its.map(it=>{const c=clone(it);c.id=uid();if(isLine(c))c.pts=c.pts.map(([x,y])=>[x+o,y+o]);else{c.x+=o;c.y+=o}return c});P().items.push(...n);V.sel=n.map(i=>i.id);renderPage();renderOv();renderProps();save()}
-function delSel(){if(!V.sel.length)return;hist();const ids=new Set(V.sel);P().items=P().items.filter(i=>!ids.has(i.id));V.sel=[];renderPage();renderOv();renderProps();save()}
+async function delSel(){if(!V.sel.length)return;const n=V.sel.length;
+  if(!await Studio.confirm({title:n>1?L('حذف '+n+' عناصر؟','Delete '+n+' items?'):L('حذف العنصر؟','Delete the item?'),text:L('يُحذف المحدد، والتراجع يعيده.','The selection is deleted; Undo brings it back.'),ok:L('حذف','Delete'),bad:true}))return;hist();const ids=new Set(V.sel);P().items=P().items.filter(i=>!ids.has(i.id));V.sel=[];renderPage();renderOv();renderProps();save()}
 function alignSel(k){const its=selItems();if(!its.length)return;hist();const B=its.length>1?unionBB(its):{x:0,y:0,w:P().w,h:P().h};
   for(const it of its){const b=aabb(it),o=[clone(it)];let dx=0,dy=0;
     if(k==='l')dx=B.x-b.x;else if(k==='c')dx=B.x+B.w/2-(b.x+b.w/2);else if(k==='r')dx=B.x+B.w-(b.x+b.w);else if(k==='t')dy=B.y-b.y;else if(k==='m')dy=B.y+B.h/2-(b.y+b.h/2);else dy=B.y+B.h-(b.y+b.h);moveItems(o,dx,dy)}
@@ -646,7 +647,8 @@ function goPage(i){if(V.edit)exitEdit();D.cur=clamp(i,0,D.pages.length-1);V.sel=
 function addPage(){if(V.edit)exitEdit();hist();const p=P(),np=newPage(p.size,p.w>p.h,p);np.w=p.w;np.h=p.h;D.pages.splice(D.cur+1,0,np);goPage(D.cur+1)}
 function dupPage(i){hist();const c=clone(D.pages[i]);c.id=uid();c.items.forEach(it=>it.id=uid());D.pages.splice(i+1,0,c);goPage(i+1)}
 function movePage(i,d){const j=i+d;if(j<0||j>=D.pages.length)return;hist();const[p]=D.pages.splice(i,1);D.pages.splice(j,0,p);D.cur=j;renderAll();save()}
-function delPage(i){if(D.pages.length<2){toast(L('المستند يحتاج صفحة واحدة على الأقل','A document needs at least one page'));return}hist();D.pages.splice(i,1);goPage(Math.min(i,D.pages.length-1));toast(L('حُذفت الصفحة، والتراجع يعيدها','Page deleted — Undo brings it back'))}
+async function delPage(i){if(D.pages.length<2){toast(L('المستند يحتاج صفحة واحدة على الأقل','A document needs at least one page'));return}
+  if(!await Studio.confirm({title:L('حذف الصفحة ','Delete page ')+(i+1)+L('؟','?'),text:L('تُحذف الصفحة وعناصرها، والتراجع يعيدها.','The page and its items are deleted; Undo brings them back.'),ok:L('حذف','Delete'),bad:true}))return;hist();D.pages.splice(i,1);goPage(Math.min(i,D.pages.length-1));toast(L('حُذفت الصفحة، والتراجع يعيدها','Page deleted — Undo brings it back'))}
 async function openDoc(id){if(V.edit)exitEdit();saveNow();const d=await dbGet('docs',id);if(!d)return;D=d;fixDoc();UI.doc=D.id;uiSave();H.u=[];H.r=[];V.sel=[];renderAll();fit()}
 function fixDoc(){if(!D.layers||!D.layers.length)D.layers=[newLayer()];if(!D.layers.some(l=>l.id===D.ly))D.ly=D.layers[D.layers.length-1].id;D.styles=D.styles&&D.styles.length?D.styles:defStyles();D.unit=D.unit||'mm';if(!D.pages||!D.pages.length)D.pages=[newPage('A4')];for(const p of D.pages){p.items=p.items||[];for(const it of p.items)if(!D.layers.some(l=>l.id===it.ly))it.ly=D.layers[0].id;p.grid=Object.assign({on:true,main:10,sub:5},p.grid||{});p.bleed=p.bleed||0}D.cur=clamp(D.cur||0,0,D.pages.length-1)}
 function addDoc(){if(V.edit)exitEdit();saveNow();D=newDoc(L('مستند','Document')+' '+(DOCS.length+1));UI.doc=D.id;uiSave();H.u=[];H.r=[];V.sel=[];saveNow();renderAll();fit();
@@ -657,9 +659,16 @@ function openSettings(){Studio.settings({})}
 
 /* ---------- layers ---------- */
 function lyReady(){const l=curLy();if(!l.show||l.lock){toast(l.lock?L('الطبقة المختارة مقفلة','The chosen layer is locked'):L('الطبقة المختارة مخفية','The chosen layer is hidden'));return false}return true}
-function renderLayers(){const el=$('#lyPane');if(!D||!el)return;const cnt=id=>D.pages.reduce((n,p)=>n+p.items.filter(it=>lyOf(it).id===id).length,0);
-  const rows=D.layers.slice().reverse().map(l=>`<div class="s-li${l.id===D.ly?' on':''}${l.show?'':' lyoff'}" data-ly="${l.id}"><button class="s-btn ly" data-lyact="show" data-ic="${l.show?'eye':'eye-off'}" data-tk="lyShow"></button><span class="l">${esc(l.n)}</span><span class="n">${cnt(l.id)}</span><button class="s-btn ly" data-lyact="lock" data-ic="${l.lock?'lock':'lock-open'}" data-tk="lyLock"></button></div>`).join('');
-  el.innerHTML=`${secT(L('الطبقات','Layers'),'<button class="s-btn" data-act="addLayer" data-ic="plus" data-tk="addLayer"></button>')}<div class="s-list">${rows}</div>`;Studio.icons(el);Studio.apply(el)}
+/* 1.6.4 rule 66: the core search over the layers (Studio.srch / find / hl); typing redraws only the rows, so the field keeps focus */
+let LYQ='';
+function layerRows(){const cnt=id=>D.pages.reduce((n,p)=>n+p.items.filter(it=>lyOf(it).id===id).length,0);
+  const all=D.layers.slice().reverse(),list=LYQ?Studio.find(all,LYQ,l=>l.n):all;
+  if(!list.length)return `<div class="s-hint">${L('لا نتيجة لهذا البحث','No results for this search')}</div>`;
+  return list.map(l=>`<div class="s-li${l.id===D.ly?' on':''}${l.show?'':' lyoff'}" data-ly="${l.id}"><button class="s-btn ly" data-lyact="show" data-ic="${l.show?'eye':'eye-off'}" data-tk="lyShow"></button><span class="l">${Studio.hl(l.n,LYQ)}</span><span class="n">${cnt(l.id)}</span><button class="s-btn ly" data-lyact="lock" data-ic="${l.lock?'lock':'lock-open'}" data-tk="lyLock"></button></div>`).join('')}
+function renderLayers(){const el=$('#lyPane');if(!D||!el)return;
+  el.innerHTML=`${secT(L('الطبقات','Layers'),'<button class="s-btn" data-act="addLayer" data-ic="plus" data-tk="addLayer"></button>')}${Studio.srch({id:'lySrch',v:LYQ})}<div class="s-list" id="lyList">${layerRows()}</div>`;
+  const inp=$('#lySrch',el);inp.addEventListener('input',()=>{LYQ=inp.value;$('#lyList',el).innerHTML=layerRows();Studio.icons(el);Studio.apply(el)});
+  Studio.icons(el);Studio.apply(el)}
 function lyChanged(){V.sel=V.sel.filter(id=>{const it=byId(id);return it&&editable(it)});renderPage();renderOv();renderLayers();renderProps();save()}
 $('#pgPane').addEventListener('click',e=>{const r=e.target.closest('[data-ly]');if(!r)return;const l=D.layers.find(x=>x.id===r.dataset.ly);if(!l)return;const b=e.target.closest('[data-lyact]');
   if(b){hist();if(b.dataset.lyact==='show')l.show=!l.show;else l.lock=!l.lock;lyChanged();return}D.ly=l.id;renderLayers();save()});
@@ -670,7 +679,8 @@ function layerMenu(id,row){const i=D.layers.findIndex(l=>l.id===id);Studio.pop(r
 function layerRename(id){const l=D.layers.find(x=>x.id===id),r=$(`#pgPane [data-ly="${id}"]`);if(!l||!r)return;Studio.treeRename(r,v=>{hist();l.n=v;renderLayers();save()})}
 function addLayer(){hist();const l=newLayer(L('طبقة','Layer')+' '+(D.layers.length+1)),i=D.layers.findIndex(x=>x.id===D.ly);D.layers.splice(i+1,0,l);D.ly=l.id;Studio.tab($('#cPanel'),'pg');lyChanged()}
 function moveLayer(i,d){const j=i+d;if(j<0||j>=D.layers.length)return;hist();const[l]=D.layers.splice(i,1);D.layers.splice(j,0,l);lyChanged()}
-function delLayer(i){if(D.layers.length<2){toast(L('المستند يحتاج طبقة واحدة على الأقل','A document needs at least one layer'));return}hist();const[l]=D.layers.splice(i,1);
+async function delLayer(i){if(D.layers.length<2){toast(L('المستند يحتاج طبقة واحدة على الأقل','A document needs at least one layer'));return}
+  if(!await Studio.confirm({title:L('حذف طبقة «','Delete layer «')+D.layers[i].n+L('»؟','»?'),text:L('تُحذف الطبقة وعناصرها في كل الصفحات، والتراجع يعيدها.','The layer and its items on every page are deleted; Undo brings them back.'),ok:L('حذف','Delete'),bad:true}))return;hist();const[l]=D.layers.splice(i,1);
   for(const p of D.pages)p.items=p.items.filter(it=>it.ly!==l.id&&!(lyOf(it)===l));if(D.ly===l.id)D.ly=D.layers[Math.max(0,i-1)].id;lyChanged();toast(L('حُذفت الطبقة وعناصرها، والتراجع يعيدها','Layer and its items deleted — Undo brings them back'))}
 function layerPick(at){Studio.pop(at,D.layers.slice().reverse().map(l=>({ic:'layers',t:l.n,on:selItems().every(it=>lyOf(it)===l),act:()=>{hist();for(const it of selItems())it.ly=l.id;lyChanged()}})),{onClose:()=>at.remove()})}
 

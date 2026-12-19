@@ -4,6 +4,14 @@ Read `Studio-core/AGENTS.md` (handoff section first) and `Studio-core/README.md`
 
 ## Handoff (newest first)
 
+### 2026-12-19: Design 1.6.4 (assistant C, queue C7; core 1.45.0; PR only, not merged)
+- Alignment only (rules 19, 64–66): core 1.37.0 → 1.45.0 in `index.html` + `sw.js` (layer search and text/icon roles need 1.42+; no API Design uses changed breaking between 1.37 and 1.45 — verified against the core changelog and locally). `APP_VER` and the `sw.js` cache name raised together to 1.6.4.
+- Menus counted on main: no native `<select>` and no local menu — 13 `.s-sel` fields through `Studio.select` (unit, page size, style, font, weight, stroke width, dash, end marks ×2, dimension unit/decimals/scale, view scale) and 9 dark menus through `Studio.pop` (documents, page, layer, to-layer, item, canvas, dimension tool, stroke caps/corners, ≡). The `.s-sel` icon is now `chevrons-up-down` (rule 19).
+- Text/icon roles (64/65): the only local sizes were already roles (`.nt` `--f`, `.lb` `--fs`); the layer eye/lock icon was a local 16 px, now `var(--ic)`. Canvas text sizes (pt) are document content, untouched.
+- Layers: core search field above the layer list (`Studio.srch`, ranking `Studio.find`, marking `Studio.hl`, «لا نتيجة لهذا البحث»); typing redraws only the rows. No other search added.
+- `Studio.confirm` for every delete: document (was a local toast question), page, layer and selected items (menu, ⌫, command-line erase) — what is deleted and Undo are unchanged. Path-node deletion and optional-section removal stay as editing steps (undoable, re-addable).
+- No new tools or features, no data-format change. Tested locally offline with made-up data (search ranking/highlight/clear, confirm cancel/accept + undo for page/layer/item/document, `.s-sel` menu, save/open a fake `.design` file, reopen). Screenshots kept outside the repo with the PR.
+
 ### 2026-12-15: Design 1.6.3 (assistant C, user «نفّذ» 17:09 Gaza; core 1.37.0)
 - Workspace tabs «مصمم | معماري» beside «100%» (`Studio.wsCtl`); the Settings row is gone.
 - «معماري»: command line beside them. `V.cmd` = {n, pts, hover}; names in `CMDS`: L, REC, C, PL, T, DIM, M, CO, RO, E. Points: click (snapped) or typed x,y · @dx,dy · d<a (0 right, 90 up) · d (towards the pointer), in the document unit. REC takes w,h, C the radius, RO the angle (CCW, about the selection centre). Empty Enter / Space ends PL (C closes) or repeats the last command; Esc cancels. One shape per command (rule 41).
